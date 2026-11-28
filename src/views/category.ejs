@@ -9,6 +9,8 @@
     <% } else { %>
         <h2><%= category.name %></h2>
 
+        <p><a href="/edit-category/<%= category.category_id %>">Edit category</a></p>
+
         <h3>Service Projects in this Category</h3>
         <% if (projects.length === 0) { %>
             <p>No service projects in this category yet.</p>
