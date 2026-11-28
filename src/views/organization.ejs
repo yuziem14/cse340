@@ -8,6 +8,8 @@
     <p><%= organizationDetails.description %></p>
     <p>Contact: <%= organizationDetails.contact_email %></p>
 
+    <p><a href="/edit-organization/<%= organizationDetails.organization_id %>">Edit organization</a></p>
+
     <h3>Service Projects</h3>
     <% if (projects.length === 0) { %>
         <p>No service projects available for this organization yet.</p>

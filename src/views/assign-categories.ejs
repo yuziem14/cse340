@@ -1,0 +1,31 @@
+<%- include('partials/header') %>
+<main>
+    <h1><%= title %></h1>
+
+    <% if (!project) { %>
+        <p>Project not found.</p>
+        <p>Return to the <a href="/projects">projects list</a>.</p>
+    <% } else { %>
+        <h2><%= project.title %></h2>
+
+        <form action="/assign-categories/<%= project.project_id %>" method="POST">
+            <% const assignedIds = assignedCategories.map(c => c.category_id); %>
+            <% categories.forEach(category => { %>
+                <div class="form-group">
+                    <label>
+                        <input
+                            type="checkbox"
+                            name="categoryIds"
+                            value="<%= category.category_id %>"
+                            <%= assignedIds.includes(category.category_id) ? 'checked' : '' %>
+                        />
+                        <%= category.name %>
+                    </label>
+                </div>
+            <% }) %>
+
+            <button type="submit">Update Categories</button>
+        </form>
+    <% } %>
+</main>
+<%- include('partials/footer') %>

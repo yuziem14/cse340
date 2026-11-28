@@ -2,8 +2,11 @@
 import {
     getAllCategories,
     getCategoryDetails,
-    getProjectsByCategoryId
+    getCategoriesByProjectId,
+    getProjectsByCategoryId,
+    updateCategoryAssignments
 } from '../models/categories.js';
+import { getProjectDetails } from '../models/projects.js';
 
 // Define any controller functions
 const showCategoriesPage = async (req, res) => {
@@ -22,5 +25,37 @@ const showCategoryDetailsPage = async (req, res) => {
     res.render('category', { title, category, projects });
 };
 
+const showAssignCategoriesForm = async (req, res) => {
+    const projectId = req.params.projectId;
+    const project = await getProjectDetails(projectId);
+    const categories = await getAllCategories();
+    const assignedCategories = await getCategoriesByProjectId(projectId);
+    const title = 'Assign Categories to Project';
+
+    res.render('assign-categories', { title, project, categories, assignedCategories });
+};
+
+const processAssignCategoriesForm = async (req, res) => {
+    const projectId = req.params.projectId;
+
+    // Normalize categoryIds: form sends array when 2+, string when 1, undefined when none
+    let categoryIds = req.body?.categoryIds;
+    if (!categoryIds) {
+        categoryIds = [];
+    } else if (!Array.isArray(categoryIds)) {
+        categoryIds = [categoryIds];
+    }
+
+    await updateCategoryAssignments(projectId, categoryIds);
+
+    req.flash('success', 'Categories updated successfully!');
+    res.redirect(`/project/${projectId}`);
+};
+
 // Export any controller functions
-export { showCategoriesPage, showCategoryDetailsPage };
+export {
+    showCategoriesPage,
+    showCategoryDetailsPage,
+    showAssignCategoriesForm,
+    processAssignCategoriesForm
+};
