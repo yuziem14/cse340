@@ -22,8 +22,8 @@ const registrationValidation = [
     body('password')
         .notEmpty()
         .withMessage('Password is required')
-        .isLength({ min: 8 })
-        .withMessage('Password must be at least 8 characters')
+        .isLength({ min: 6 })
+        .withMessage('Password must be at least 6 characters')
 ];
 
 const showUserRegistrationForm = async (req, res) => {
@@ -89,6 +89,17 @@ const requireLogin = (req, res, next) => {
     res.redirect('/login');
 };
 
+const requireRole = (role) => {
+    return (req, res, next) => {
+        if (req.session.user && req.session.user.role_name === role) {
+            return next();
+        }
+
+        req.flash('error', 'You do not have permission to view that page.');
+        res.redirect('/');
+    };
+};
+
 const showDashboard = async (req, res) => {
     const { name, email } = req.session.user;
     const title = 'Dashboard';
@@ -104,5 +115,6 @@ export {
     processLoginForm,
     processLogout,
     requireLogin,
+    requireRole,
     showDashboard
 };
