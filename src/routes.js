@@ -34,7 +34,10 @@ import { testErrorPage } from './controllers/errors.js';
 import {
     showUserRegistrationForm,
     processUserRegistrationForm,
-    registrationValidation
+    registrationValidation,
+    showLoginForm,
+    processLoginForm,
+    processLogout
 } from './controllers/users.js';
 
 const router = express.Router();
@@ -64,6 +67,11 @@ router.post('/assign-categories/:projectId', processAssignCategoriesForm);
 // user registration routes
 router.get('/register', showUserRegistrationForm);
 router.post('/register', registrationValidation, processUserRegistrationForm);
+
+// login/logout routes
+router.get('/login', showLoginForm);
+router.post('/login', processLoginForm);
+router.get('/logout', processLogout);
 
 // error-handling routes
 router.get('/test-error', testErrorPage);

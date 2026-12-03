@@ -1,7 +1,7 @@
 import bcrypt from 'bcrypt';
 import { body, validationResult } from 'express-validator';
 
-import { createUser } from '../models/users.js';
+import { createUser, authenticateUser } from '../models/users.js';
 
 const SALT_ROUNDS = 10;
 
@@ -52,8 +52,39 @@ const processUserRegistrationForm = async (req, res) => {
     res.redirect('/');
 };
 
+const showLoginForm = async (req, res) => {
+    const title = 'Login';
+
+    res.render('login', { title });
+};
+
+const processLoginForm = async (req, res) => {
+    const { email, password } = req.body;
+
+    const user = await authenticateUser(email, password);
+
+    if (user) {
+        req.session.user = user;
+        req.flash('success', 'Login successful!');
+        console.log('User logged in:', user);
+        return res.redirect('/');
+    }
+
+    req.flash('error', 'Invalid email or password.');
+    res.redirect('/login');
+};
+
+const processLogout = async (req, res) => {
+    delete req.session.user;
+    req.flash('success', 'You have been logged out.');
+    res.redirect('/login');
+};
+
 export {
     showUserRegistrationForm,
     processUserRegistrationForm,
-    registrationValidation
+    registrationValidation,
+    showLoginForm,
+    processLoginForm,
+    processLogout
 };
