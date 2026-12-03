@@ -3,6 +3,8 @@ DROP TABLE IF EXISTS project_category;
 DROP TABLE IF EXISTS category;
 DROP TABLE IF EXISTS project;
 DROP TABLE IF EXISTS organization;
+DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS roles;
 
 --- Create Table: organization
 CREATE TABLE organization (
@@ -143,3 +145,27 @@ INSERT INTO project_category (project_id, category_id) VALUES (12, 3), (12, 5);
 INSERT INTO project_category (project_id, category_id) VALUES (13, 5);
 INSERT INTO project_category (project_id, category_id) VALUES (14, 5);
 INSERT INTO project_category (project_id, category_id) VALUES (15, 4);
+
+--- Create Table: roles
+CREATE TABLE roles (
+    role_id SERIAL PRIMARY KEY,
+    role_name VARCHAR(50) UNIQUE NOT NULL,
+    role_description TEXT
+);
+
+--- Insert initial role data
+INSERT INTO roles (role_name, role_description)
+VALUES ('user', 'Standard user with basic access');
+
+INSERT INTO roles (role_name, role_description)
+VALUES ('admin', 'Administrator with full system access');
+
+--- Create Table: users
+CREATE TABLE users (
+    user_id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    role_id INTEGER REFERENCES roles (role_id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
