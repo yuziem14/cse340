@@ -67,7 +67,7 @@ const processLoginForm = async (req, res) => {
         req.session.user = user;
         req.flash('success', 'Login successful!');
         console.log('User logged in:', user);
-        return res.redirect('/');
+        return res.redirect('/dashboard');
     }
 
     req.flash('error', 'Invalid email or password.');
@@ -80,11 +80,29 @@ const processLogout = async (req, res) => {
     res.redirect('/login');
 };
 
+const requireLogin = (req, res, next) => {
+    if (req.session.user) {
+        return next();
+    }
+
+    req.flash('error', 'You must be logged in to view that page.');
+    res.redirect('/login');
+};
+
+const showDashboard = async (req, res) => {
+    const { name, email } = req.session.user;
+    const title = 'Dashboard';
+
+    res.render('dashboard', { title, name, email });
+};
+
 export {
     showUserRegistrationForm,
     processUserRegistrationForm,
     registrationValidation,
     showLoginForm,
     processLoginForm,
-    processLogout
+    processLogout,
+    requireLogin,
+    showDashboard
 };
