@@ -1,7 +1,7 @@
 import bcrypt from 'bcrypt';
 import { body, validationResult } from 'express-validator';
 
-import { createUser, authenticateUser } from '../models/users.js';
+import { createUser, authenticateUser, getAllUsers } from '../models/users.js';
 
 const SALT_ROUNDS = 10;
 
@@ -91,12 +91,17 @@ const requireLogin = (req, res, next) => {
 
 const requireRole = (role) => {
     return (req, res, next) => {
-        if (req.session.user && req.session.user.role_name === role) {
+        if (!req.session.user) {
+            req.flash('error', 'You must be logged in to view that page.');
+            return res.redirect('/login');
+        }
+
+        if (req.session.user.role_name === role) {
             return next();
         }
 
         req.flash('error', 'You do not have permission to view that page.');
-        res.redirect('/');
+        res.redirect('/dashboard');
     };
 };
 
@@ -105,6 +110,13 @@ const showDashboard = async (req, res) => {
     const title = 'Dashboard';
 
     res.render('dashboard', { title, name, email });
+};
+
+const showUsersPage = async (req, res) => {
+    const users = await getAllUsers();
+    const title = 'Registered Users';
+
+    res.render('users', { title, users });
 };
 
 export {
@@ -116,5 +128,6 @@ export {
     processLogout,
     requireLogin,
     requireRole,
-    showDashboard
+    showDashboard,
+    showUsersPage
 };
