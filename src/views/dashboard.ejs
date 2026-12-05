@@ -3,5 +3,9 @@
     <h1>Dashboard</h1>
 
     <p>Welcome, <%= name %>! You are logged in as <%= email %>.</p>
+
+    <% if (user && user.role_name === 'admin') { %>
+        <p><a href="/users">View all users</a></p>
+    <% } %>
 </main>
 <%- include('partials/footer') %>
