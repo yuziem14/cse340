@@ -6,6 +6,7 @@ import path from 'path';
 import { testConnection } from './src/models/db.js';
 import router from './src/routes.js';
 import flash from './src/middleware/flash.js';
+import { formatDate } from './src/utils/format.js';
 
 // Define the application environment
 const NODE_ENV = process.env.NODE_ENV?.toLowerCase() || 'production';
@@ -57,7 +58,7 @@ app.use((req, res, next) => {
     next(); // Pass control to the next middleware or route
 });
 
-// Middleware to make NODE_ENV, isLoggedIn, and user available to all templates
+// Middleware to make NODE_ENV, isLoggedIn, user, and view helpers available to all templates
 app.use((req, res, next) => {
     res.locals.isLoggedIn = false;
     res.locals.user = null;
@@ -67,6 +68,7 @@ app.use((req, res, next) => {
     }
 
     res.locals.NODE_ENV = NODE_ENV;
+    res.locals.formatDate = formatDate;
     next();
 });
 

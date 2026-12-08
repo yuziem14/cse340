@@ -31,6 +31,7 @@ import {
     categoryValidation
 } from './controllers/categories.js';
 import { testErrorPage } from './controllers/errors.js';
+import { processAddVolunteer, processRemoveVolunteer } from './controllers/volunteers.js';
 import {
     showUserRegistrationForm,
     processUserRegistrationForm,
@@ -82,6 +83,10 @@ router.get('/dashboard', requireLogin, showDashboard);
 
 // Admin-only users page
 router.get('/users', requireRole('admin'), showUsersPage);
+
+// Volunteer routes (logged-in users only)
+router.post('/volunteer/:projectId', requireLogin, processAddVolunteer);
+router.post('/remove-volunteer/:projectId', requireLogin, processRemoveVolunteer);
 
 // error-handling routes
 router.get('/test-error', testErrorPage);
