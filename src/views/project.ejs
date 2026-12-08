@@ -6,15 +6,9 @@
     <% if (!project) { %>
         <p>Service project not found.</p>
         <p>Return to the <a href="/projects">projects list</a>.</p>
-    <% } else {
-        const formattedDate = new Date(project.project_date).toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric'
-        });
-    %>
+    <% } else { %>
         <h2><%= project.title %></h2>
-        <p><strong>Date:</strong> <%= formattedDate %></p>
+        <p><strong>Date:</strong> <%= formatDate(project.project_date) %></p>
         <p><strong>Location:</strong> <%= project.location %></p>
         <p><strong>Organization:</strong>
             <a href="/organization/<%= project.organization_id %>"><%= project.organization_name %></a>
@@ -27,6 +21,19 @@
                     <a class="tag" href="/category/<%= category.category_id %>"><%= category.name %></a>
                 <% }) %>
             </p>
+        <% } %>
+
+        <% if (isLoggedIn) { %>
+            <% if (isVolunteering) { %>
+                <p><strong>You are volunteering for this project.</strong></p>
+                <form action="/remove-volunteer/<%= project.project_id %>" method="POST">
+                    <button type="submit">Remove me as a volunteer</button>
+                </form>
+            <% } else { %>
+                <form action="/volunteer/<%= project.project_id %>" method="POST">
+                    <button type="submit">Volunteer for this project</button>
+                </form>
+            <% } %>
         <% } %>
 
         <% if (user && user.role_name === 'admin') { %>

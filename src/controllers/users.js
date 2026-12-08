@@ -2,6 +2,7 @@ import bcrypt from 'bcrypt';
 import { body, validationResult } from 'express-validator';
 
 import { createUser, authenticateUser, getAllUsers } from '../models/users.js';
+import { getProjectsByVolunteerId } from '../models/volunteers.js';
 
 const SALT_ROUNDS = 10;
 
@@ -106,10 +107,11 @@ const requireRole = (role) => {
 };
 
 const showDashboard = async (req, res) => {
-    const { name, email } = req.session.user;
+    const { user_id, name, email } = req.session.user;
+    const volunteeredProjects = await getProjectsByVolunteerId(user_id);
     const title = 'Dashboard';
 
-    res.render('dashboard', { title, name, email });
+    res.render('dashboard', { title, name, email, volunteeredProjects });
 };
 
 const showUsersPage = async (req, res) => {
